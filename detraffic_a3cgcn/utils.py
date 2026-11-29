@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ET
 import numpy as np
-from collections import defaultdict, deque, OrderedDict
+from collections import defaultdict, deque
 import os
 from tensorboard.backend.event_processing import event_accumulator
 import matplotlib.pyplot as plt

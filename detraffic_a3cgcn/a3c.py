@@ -66,10 +66,20 @@ class A3C(object):
         self.discount_factor = discount_factor
 
 
-    def choose_action(self, state, mask):
+    def choose_action(self, state, mask, greedy=False):
+        """Select an action per agent.
+
+        If `greedy` is True, picks the most probable action deterministically
+        (used for evaluation) instead of sampling from the policy
+        distribution (used during training for exploration).
+        """
         state = torch.tensor(state, dtype=torch.float)
         dist_dict = self.actor_network(state, mask)
-        action_matrix = torch.stack([dist.sample().squeeze(0) for dist in dist_dict.values()], dim=1)
+        if greedy:
+            action_matrix = torch.stack(
+                [dist.probs.argmax(dim=-1).squeeze(0) for dist in dist_dict.values()], dim=1)
+        else:
+            action_matrix = torch.stack([dist.sample().squeeze(0) for dist in dist_dict.values()], dim=1)
         actions = {}
         for i, agent_id in enumerate(dist_dict.keys()):
             # Get the most frequent action in the i-th column
